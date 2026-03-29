@@ -1,0 +1,226 @@
+---
+title: "Untitled"
+format: html
+---
+
+---
+title: "Tarea 4. Interpolación polinomial y con splines"
+author: "Arthur Alonso Luna Santoyo"
+format: html
+---
+
+## Librerías
+
+```{python}
+#| code-fold: true
+
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import lagrange, CubicSpline
+from scipy.stats import chi2
+```
+
+---
+
+# Ejercicio 1
+
+```{python}
+x_nodes = np.array([0,1,2,3,4,5])
+y_nodes = np.array([1,2,0,5,3,4])
+
+x = np.linspace(0,5,300)
+
+def L(k,x):
+    prod = 1
+    for j in range(len(x_nodes)):
+        if j != k:
+            prod *= (x - x_nodes[j])/(x_nodes[k]-x_nodes[j])
+    return prod
+
+plt.figure()
+for k in range(len(x_nodes)):
+    plt.plot(x, L(k,x), label=f"L{k}")
+plt.legend(); plt.grid(); plt.title("Bases de Lagrange")
+plt.show()
+
+P = lagrange(x_nodes, y_nodes)
+
+plt.figure()
+plt.plot(x, P(x))
+plt.scatter(x_nodes, y_nodes)
+plt.grid(); plt.title("Polinomio de Lagrange")
+plt.show()
+```
+
+---
+
+# Ejercicio 2a
+
+```{python}
+f = lambda x: x*np.cos(x) - 3*x
+nodes = np.array([0,0.5,1,1.5])
+vals = f(nodes)
+
+x = np.linspace(0,1.5,300)
+
+P = lagrange(nodes, vals)
+S_nat = CubicSpline(nodes, vals, bc_type='natural')
+S_cond = CubicSpline(nodes, vals)
+
+plt.figure()
+plt.plot(x,f(x),label="f")
+plt.plot(x,P(x),label="Lagrange")
+plt.plot(x,S_nat(x),label="Spline natural")
+plt.plot(x,S_cond(x),label="Spline cond")
+plt.legend(); plt.grid(); plt.show()
+
+plt.figure()
+plt.plot(x, f(x)-P(x), label="Error Lagrange")
+plt.plot(x, f(x)-S_nat(x), label="Error spline")
+plt.legend(); plt.grid(); plt.show()
+```
+
+---
+
+# Ejercicio 2b
+
+```{python}
+f = lambda x: np.log(np.exp(x)+2)
+nodes = np.array([-2,-1,0,1,2])
+vals = f(nodes)
+
+x = np.linspace(-2,2,300)
+
+P = lagrange(nodes, vals)
+S = CubicSpline(nodes, vals)
+
+plt.figure()
+plt.plot(x,f(x))
+plt.plot(x,P(x))
+plt.plot(x,S(x))
+plt.grid(); plt.show()
+```
+
+---
+
+# Ejercicio 2c
+
+```{python}
+f = lambda x: np.exp(x)+np.exp(-x)
+nodes = np.array([0,0.5,1,1.5,2])
+vals = f(nodes)
+
+x = np.linspace(0,2,300)
+
+P = lagrange(nodes, vals)
+S = CubicSpline(nodes, vals)
+
+plt.figure()
+plt.plot(x,f(x))
+plt.plot(x,P(x))
+plt.plot(x,S(x))
+plt.grid(); plt.show()
+```
+
+---
+
+# Ejercicio 3
+
+```{python}
+T = np.array([50,60,65,75,80])
+rho = np.array([988,985.7,980.5,974.8,971.6])
+
+x = np.linspace(50,80,300)
+
+P = lagrange(T, rho)
+S = CubicSpline(T, rho)
+
+plt.figure()
+plt.plot(x,P(x),label="Polinomio")
+plt.plot(x,S(x),label="Spline")
+plt.scatter(T,rho)
+plt.legend(); plt.grid(); plt.show()
+```
+
+---
+
+# Ejercicio 4
+
+```{python}
+np.random.seed(123)
+
+x = np.arange(0,11)
+y = np.random.choice(range(-25,26), size=len(x))
+
+S = CubicSpline(x,y)
+
+plt.figure()
+plt.plot(x,y,'o')
+plt.plot(x,S(x))
+plt.grid(); plt.show()
+```
+
+---
+
+# Ejercicio 5
+
+```{python}
+f = lambda x: np.exp(-x)*np.sin(np.pi*x)
+
+x = np.linspace(0,2,300)
+
+for n in [4,5,9,19]:
+    nodes = np.linspace(0,2,n+1)
+    S = CubicSpline(nodes, f(nodes))
+    plt.plot(x,S(x), label=f"n={n}")
+
+plt.plot(x,f(x),linewidth=3,label="f")
+plt.legend(); plt.grid(); plt.show()
+```
+
+---
+
+# Ejercicio 6
+
+```{python}
+k = 8
+x = np.linspace(0,30,500)
+
+for n in [5,7,10,15,20]:
+    nodes = np.linspace(0,30,n+1)
+    S = CubicSpline(nodes, chi2.pdf(nodes,k))
+    plt.plot(x,S(x),label=f"n={n}")
+
+plt.plot(x, chi2.pdf(x,k), linewidth=3,label="real")
+plt.legend(); plt.grid(); plt.show()
+```
+
+---
+
+# Ejercicio 7
+
+```{python}
+x = np.linspace(0,10,50)
+y = np.sin(x)
+
+S = CubicSpline(x,y)
+
+plt.plot(x,y,'o')
+plt.plot(x,S(x))
+plt.grid(); plt.show()
+```
+
+---
+
+# Ejercicio 8
+
+```{python}
+x = np.linspace(0,10,50)
+y = np.cos(x)
+
+S = CubicSpline(x,y)
+
+plt.plot(x,y,'o')
+plt.plot(x,S(x))
+plt.grid(); plt.show()
+```
